@@ -111,7 +111,8 @@ System text styles only; no fixed point sizes in views. `rowTitle` (`.body`), `r
 (`.callout`), `bar` (`.callout` medium), `noteTitle` (`.headline`), `menuRow` (`.body`), `disclosure`
 (`.caption` semibold), the keycap trio `keyCap` (`.caption`), `compactKeyCap` (`.caption2`) and
 `heroKeyCap` (`.body`), `inlineCode` (`.body` monospaced) and `menuIcon` (`.body`). The one exception
-is the SF Symbol treatment `menuSymbolSize 14` with `menuSymbolWeight .medium`.
+is the SF Symbol treatment `menuSymbolSize 14` with `menuSymbolWeight .medium`. A Debug build has a
+second one: `Size.outlineLabel 8`, the size of a name that Show View Borders draws.
 
 The editor's fonts are not here. `NoteEditorTheme` maps the font settings onto MDTextKit's theme
 overrides, and MDTextKit builds the `NSFont`s.
@@ -140,6 +141,12 @@ overrides, and MDTextKit builds the `NSFont`s.
 `panelScrim` is the ramp's inverse, so it is an `adaptive` pair. `highlight` and each tint are
 `adaptive` pairs too. `destructive` is `Color.red` and adapts on its own. The editor's selection, links
 and underlines use the accent colour, not a token; see [notes.md](features/notes.md#accent-colour).
+
+Three tokens exist only in a Debug build, for Show View Borders, and are no part of the look.
+`outlinePalette` is four `adaptive` pairs far apart on the hue wheel: cyan, amber, magenta and
+emerald, bright over Dark and deep over Light. `outlineLabelInk` is the ink of a name on a tile of its
+outline's colour: black over Dark, white over Light. `outlineHoverOpacity`, 0.18, is the fill of the
+outline under the pointer. See [development.md](development.md#view-borders).
 
 `.secondary` and `.tertiary` foreground styles are fine for SF Symbols. Selection beats hover when a
 row or a button is both.

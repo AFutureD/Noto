@@ -25,6 +25,10 @@ struct MenuBarMenu: View {
             .keyboardShortcut(",")
         Button(updatesTitle) { AppCore.shared.updates.checkForUpdates() }
             .disabled(!AppCore.shared.updates.canCheckForUpdates)
+        #if DEBUG
+        Divider()
+        LayoutOutlineToggle()
+        #endif
         Divider()
         Button("Quit \(appName)") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

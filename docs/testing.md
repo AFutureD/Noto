@@ -374,6 +374,11 @@ Use two Macs with the same iCloud account, A and B. Watch `Logger.sync` on each:
 ### Menu bar and Dock
 
 - The menu bar item shows in both modes. Each item works, and its Quit quits.
+- In a Debug build, Show View Borders draws the outlines and the names of the note window at once, and
+  removes them at once. No name covers the content of a control. Two outlines that touch or nest have
+  different colours. The pointer fills the smallest outline under it, also over the title and while
+  another app is active. Typing, the I-beam pointer and the bar tooltips work with the outlines on. A
+  Release build has no such item.
 - With Show in Dock off: no Dock icon at launch and no window. The icon appears while Settings is open
   and goes when it closes. The note window alone never brings it.
 - With Show in Dock off and Settings open, Quit from the Dock icon's menu closes Settings, and Noto

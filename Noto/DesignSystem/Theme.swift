@@ -35,6 +35,10 @@ enum Theme {
         /// The editor's left and right margin, MDTextKit's "editor.side margin". The heading markers hang
         /// in it, so MDTextKit widens it for a large text size.
         static let noteSideMargin: CGFloat = 28
+        #if DEBUG
+        /// Show View Borders: the point size of a name, fixed so it stays smaller than any label.
+        static let outlineLabel: CGFloat = 8
+        #endif
         /// Keeps the first line close under the title bar.
         static let noteEditorTopInset: CGFloat = 6
         /// The leading inset of the formatting band's character count.
@@ -176,6 +180,19 @@ enum Theme {
         static let tintPurple = adaptive(dark: .srgb(0x6D487F), light: .srgb(0xFEDAFF))
         static let tintYellow = adaptive(dark: .srgb(0x66522E), light: .srgb(0xFCF195))
         static let tintRed = adaptive(dark: .srgb(0x683735), light: .srgb(0xFFD5D5))
+        #if DEBUG
+        /// Show View Borders: cyan, amber, magenta and emerald, four hues far apart on the wheel.
+        static let outlinePalette = [
+            adaptive(dark: .srgb(0x32D7F0), light: .srgb(0x007E9C)),
+            adaptive(dark: .srgb(0xFFB020), light: .srgb(0xA85F00)),
+            adaptive(dark: .srgb(0xFF5CD6), light: .srgb(0xB8168F)),
+            adaptive(dark: .srgb(0x34D17F), light: .srgb(0x0B7F43))
+        ]
+        /// A name's ink on its outline's colour: dark on the bright hues, light on the deep ones.
+        static let outlineLabelInk = adaptive(dark: .srgbInk(0, alpha: 1), light: .srgbInk(1, alpha: 1))
+        /// How strongly the outline under the pointer fills with its own colour.
+        static let outlineHoverOpacity = 0.18
+        #endif
     }
 }
 

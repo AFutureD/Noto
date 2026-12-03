@@ -52,7 +52,8 @@ A Debug build is `Noto Dev.app`. A Release build is `Noto.app`. Both carry the b
 `app.huanan.noto`, and every persisted value is keyed by that id:
 
 - `~/Library/Preferences/app.huanan.noto.plist` holds every `NotoSettings` key, the hotkey bindings,
-  the active note, the formatting bar's state and the window frame.
+  the active note, the formatting bar's state and the window frame. A Debug build also writes
+  `debugShowsViewBorders` there; see [View borders](#view-borders).
 - `~/Library/Application Support/app.huanan.noto/Notes/` holds the notes, unless a folder is chosen.
 - The iCloud container `iCloud.app.huanan.noto` holds the notes while iCloud Sync is on. The
   iCloud key-value store of the bundle id holds the synced settings.
@@ -65,6 +66,42 @@ hotkeys the first one holds. `Bundle.main.appDisplayName` puts "Noto Dev" in the
 Quit item and the Settings title.
 
 To test a first run without loss of that state, see [testing.md](testing.md#clean-install).
+
+## View borders
+
+A Debug build has a Show View Borders item in the menu of the menu bar item. It draws the bounds and
+the name of each view that has an outline. Thus you can see the layout and the margins, and you can
+name a view when you report a problem. `Noto/DesignSystem/LayoutOutline.swift` and
+`LayoutOutlineMap.swift` hold all of it, and they know nothing about Notes.
+
+| You see | It is | Add it with |
+| --- | --- | --- |
+| a solid line and a name | the bounds of a view | `layoutOutline("name")` on a SwiftUI view |
+| a dashed line and a name | an annotation: a rect that a view names inside its own bounds | a `LayoutAnnotation` |
+| a light fill | the outline under the pointer | nothing; each outline has it |
+
+- A name is the name that the code gives the view, so a search for the name finds the view.
+- The colours are automatic. `LayoutOutlineMap` gives each outline one of four colours, and two
+  outlines that touch or nest never get the same one. An outline keeps its colour while that holds.
+  More than four nested outlines cannot all differ; then one takes the first colour again.
+- The pointer fills the smallest outline under it with the colour of that outline. The map follows
+  the pointer with a tracking area on the window, so a view with hit testing off fills too, and so
+  does a view in a window that is not key.
+- `label` sets the position of the name. A band holds its name in a corner. A small view gets its
+  name outside its bounds, so the name does not cover the content of the view.
+- An annotation shows a layout fact that no view frame shows. The view supplies data only: a rect, a
+  name and a label position. An AppKit view passes its annotations to `LayoutOutline.draw(_:in:)` in
+  its `draw(_:)`, and the core draws them. An annotation takes a colour that no outline it touches
+  has. It has no fill. Do not write drawing code for a debug mark in a feature.
+- `NoteTextView.layoutAnnotations` is the one use. It names `textContainer`, the text view less its
+  top and bottom inset, and `defaultParagraphIndent` with its width in points, the column where body
+  text starts and wraps.
+- The switch is the `debugShowsViewBorders` default, and `@AppStorage` reads it. The SwiftUI outlines
+  follow the switch at once. The menu item also tells each AppKit view to draw again. The value stays
+  across launches.
+- All of it is in `#if DEBUG`. A Release build has no menu item, no map and no drawing code, and it
+  does not read the default.
+- AppKit draws the traffic lights, so they have no outline.
 
 ## The project
 

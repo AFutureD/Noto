@@ -29,6 +29,8 @@ struct NotesView: View {
         }
         .frame(height: Theme.Size.noteTitlebar)
         .overlay { title }
+        // The window's corner clips the top-left, so the name goes at the bottom.
+        .layoutOutline("titleBar", label: .bottomLeading)
     }
 
     private var title: some View {
@@ -36,6 +38,7 @@ struct NotesView: View {
             .font(Theme.Typography.noteTitle)
             .lineLimit(1)
             .truncationMode(.tail)
+            .layoutOutline("title", label: .below)
             .padding(.horizontal, Theme.Size.noteTitleInset)
             .allowsHitTesting(false)
     }
@@ -63,6 +66,7 @@ struct NotesView: View {
                 onImportFiles: notes.importAssets,
                 onReady: notes.editorReady
             )
+            .layoutOutline("NoteEditorView")
             if notes.showsFormattingBar {
                 formattingBand
             } else {
@@ -81,11 +85,13 @@ struct NotesView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             NoteFormattingBar()
                 .fixedSize()
+                .layoutOutline("NoteFormattingBar", label: .before)
         }
         .padding(.leading, Theme.Size.noteBandInset)
         .padding(.trailing, Theme.Spacing.md)
         .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
         .frame(height: Theme.Size.bottomBarHeight)
+        .layoutOutline("formattingBand")
     }
 
     private var emptyState: some View {
@@ -103,12 +109,14 @@ struct NotesView: View {
                 .frosted(in: Capsule())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .layoutOutline("emptyState")
     }
 
     private var footer: some View {
         characterCount
             .frame(maxWidth: .infinity)
             .frame(height: Theme.Size.noteFooterHeight)
+            .layoutOutline("footer")
     }
 
     private var characterCount: some View {
@@ -117,6 +125,7 @@ struct NotesView: View {
             .foregroundStyle(Theme.Colors.textTertiary)
             .lineLimit(1)
             .accessibilityLabel("\(notes.characterCountLabel) in this note")
+            .layoutOutline("characterCount", label: .after)
     }
 }
 
@@ -158,6 +167,7 @@ private struct NoteTitlebarActions: View {
         }
         .padding(Theme.Spacing.xs)
         .frosted(in: Capsule())
+        .layoutOutline("NoteTitlebarActions", label: .beforeTop)
         .padding(.trailing, Theme.Spacing.md)
     }
 

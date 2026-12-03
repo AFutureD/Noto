@@ -55,6 +55,9 @@ final class NoteTextView: MDTextView {
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
+        #if DEBUG
+        LayoutOutline.draw(layoutAnnotations, in: self)
+        #endif
         guard mdTextStorage.length == 0 else { return }
         var attributes = editorController.attributedStringRenderer.defaultTextAttributes
         attributes[.foregroundColor] = NSColor(Theme.Colors.textTertiary)
@@ -331,6 +334,22 @@ final class NoteTextView: MDTextView {
         editorController.restyleAll(in: self)
     }
 }
+
+#if DEBUG
+extension NoteTextView {
+    /// Show View Borders: where the text can lay out, and where the body text does.
+    private var layoutAnnotations: [LayoutAnnotation] {
+        let container = bounds.insetBy(dx: textContainerInset.width, dy: textContainerInset.height)
+        let indent = mdTextContainer.lineFragmentPadding + mdLayoutManager.defaultParagraphIndent
+        return [
+            LayoutAnnotation(rect: container, name: "textContainer", label: .bottomTrailing),
+            LayoutAnnotation(
+                rect: container.insetBy(dx: indent, dy: 0), name: "defaultParagraphIndent \(Int(indent))",
+                label: .bottomLeading)
+        ]
+    }
+}
+#endif
 
 extension NoteFormatting {
     init(_ formatting: MDFormatting) {

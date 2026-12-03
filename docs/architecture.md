@@ -132,7 +132,7 @@ the source of truth.
 `keepsOnTop` never sync. A new preference is not synced until you add it to `Synced`. See
 [sync.md](features/sync.md#the-settings-mirror).
 
-Two values are not preferences:
+Three values are not preferences:
 
 - Check for updates automatically is Sparkle's own `SUEnableAutomaticChecks` default.
   `UpdateCoordinator.checksAutomatically` reads and writes it. See
@@ -140,6 +140,11 @@ Two values are not preferences:
 - The active note (`notesActiveFileName`) and the formatting bar's state (`notesFormattingBarExpanded`)
   are window state. `AppCore` reads and writes them and hands them to their owners as closures.
   AppKit autosaves the note window's frame under the name `Notes Window`.
+- Show View Borders (`debugShowsViewBorders`) is a switch of a Debug build. `LayoutOutline` and its
+  menu item read it with `@AppStorage`, and nothing else in Noto uses `@AppStorage`. Its colours and
+  its pointer state are in `LayoutOutline.map`, a static that only a Debug build has. `DesignSystem/`
+  cannot use `AppCore`, so this is the one object that `AppCore` does not own. A Release build has
+  no trace of the switch or the map. See [development.md](development.md#view-borders).
 
 ## Windows
 
@@ -148,7 +153,7 @@ else.
 
 - The menu bar item: `MenuBarLabel` (the `text.page` symbol) and `MenuBarMenu` with Show Notes, New
   Note, Search Notes, Version History…, Keep on Top, Settings…, Check for Updates… and Quit. It shows in both Dock
-  modes, so the app is always reachable.
+  modes, so the app is always reachable. A Debug build adds Show View Borders before Quit.
 - The main menu: `NotoApp`'s `.commands` put Check for Updates… after About, Settings… (⌘,) in the
   app-settings group, and New Note (⌘N), Show Notes, Search Notes and Version History… (⌥⌘Y) in the
   new-item group. The menu
@@ -232,7 +237,8 @@ The rules are in [standards.md](standards.md#concurrency-and-lifetime).
 Noto/
   App/              NotoApp (@main), AppDelegate, AppCore (the composition root), MenuBarItem
   DesignSystem/     Theme (the token source), InterfaceMetrics, BarButton, KeyCapChip, Tooltip,
-                    SymbolImage, GlassEffectView, Scrolling/OverflowFade
+                    SymbolImage, GlassEffectView, LayoutOutline and LayoutOutlineMap (Debug),
+                    Scrolling/OverflowFade
   Platform/         system shims: AppPaths, AppDisplayName, AppVersion, ActivationPolicy, Appearance,
                     ASCIIKeyboardLayout, CloudKeyValueStore, FileViewer, FolderPicker, FontCatalog,
                     NotificationToken, Signposts, SyncLog (Logger.sync), NotesLog (Logger.notes)
