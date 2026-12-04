@@ -65,7 +65,6 @@ final class NoteVersionDocument: NSDocument {
             let style = Self.style
             let view = ShownPreview(
                 shown: shown, folder: fileURL ?? URL(fileURLWithPath: "/"), style: style)
-            .padding(.horizontal, Theme.Size.noteSideMargin)
             .padding(.top, Theme.Spacing.xl)
             let window = NSWindow(
                 contentRect: style.frame ?? NSRect(origin: .zero, size: Theme.Size.versionWindow),

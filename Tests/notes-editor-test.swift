@@ -28,6 +28,8 @@ struct NotesEditorTests {
         testDeleteBeforeATableKeepsItsRows()
         testCustomFonts()
         testTextHeight()
+        testPlaceholderSitsWhereTextSits()
+        testSelectionStaysInsideMargins()
         testHeightBeforeDraw()
         testEmojiQuery()
         print(failures == 0 ? "Notes editor tests passed" : "\(failures) tests failed")
@@ -529,6 +531,78 @@ struct NotesEditorTests {
         check(
             "deleting the text shrinks the measured height back",
             editor.textView.textHeight(upTo: .infinity) == emptyHeight)
+    }
+
+    /// The placeholder of an empty note covers the pixels that the same text covers when typed.
+    private static func testPlaceholderSitsWhereTextSits() {
+        for (label, fonts, expectedMargin) in [
+            ("default size", NoteFontSettings.standard, Theme.Size.noteSideMargin),
+            ("large size", NoteFontSettings(size: 24), ceil(24 * 1.6))
+        ] {
+            let empty = makeEditor(input: NoteEditorInput(id: NoteID(rawValue: "Empty.md"), source: "", epoch: 0))
+            let typed = makeEditor(
+                input: NoteEditorInput(id: NoteID(rawValue: "Typed.md"), source: "Start writing…", epoch: 0))
+            empty.coordinator.setFonts(fonts)
+            typed.coordinator.setFonts(fonts)
+            check(
+                "textContainerOrigin equals body start (\(label))",
+                empty.textView.textContainerOrigin == NSPoint(x: expectedMargin, y: Theme.Size.noteEditorTopInset))
+            let typedInk = inkBounds(of: typed.textView)
+            let emptyInk = inkBounds(of: empty.textView)
+            check("typed text starts at textContainerOrigin (\(label))", abs(typedInk.minX - expectedMargin) < 1.5)
+            check(
+                "placeholder covers the pixels typed text covers (\(label)): empty=\(emptyInk) typed=\(typedInk)",
+                emptyInk == typedInk)
+        }
+    }
+
+    /// Selection highlight stays strictly inside the horizontal margins across every construct.
+    private static func testSelectionStaysInsideMargins() {
+        let source = "# Heading\n\nBody text\n\n- Bullet\n> Quote\n\n```\ncode\n```\n"
+        let editor = makeEditor(input: NoteEditorInput(id: NoteID(rawValue: "Select.md"), source: source, epoch: 0))
+        let tv = editor.textView
+        tv.selectedTextAttributes = [
+            .backgroundColor: NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 0.5),
+            .foregroundColor: NSColor(Theme.Colors.noteText)
+        ]
+        tv.selectAll(nil)
+        guard let bitmap = tv.bitmapImageRepForCachingDisplay(in: tv.bounds),
+            let container = tv.textContainer
+        else {
+            check("selection bitmap renders", false)
+            return
+        }
+        tv.cacheDisplay(in: tv.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / bitmap.size.width
+        let leftLimit = Int((tv.textContainerOrigin.x - 1) * scale)
+        let rightStart = Int((tv.textContainerOrigin.x + container.size.width + 1) * scale)
+        func hasSelectionInk(in xs: Range<Int>) -> Bool {
+            for y in 0..<bitmap.pixelsHigh {
+                for x in xs {
+                    guard let c = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                    if c.alphaComponent > 0.05 && c.redComponent > 0.7 && c.greenComponent < 0.2 && c.blueComponent < 0.2 {
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+        check("selection highlight stays out of the left margin", !hasSelectionInk(in: 0..<leftLimit))
+        check("selection highlight stays out of the right margin", !hasSelectionInk(in: rightStart..<bitmap.pixelsWide))
+    }
+
+    /// The box of everything the view draws, in points.
+    private static func inkBounds(of view: NSView) -> NSRect {
+        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return .null }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / bitmap.size.width
+        var box = NSRect.null
+        for y in 0..<bitmap.pixelsHigh {
+            for x in 0..<bitmap.pixelsWide where (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.05 {
+                box = box.union(NSRect(x: CGFloat(x) / scale, y: CGFloat(y) / scale, width: 1 / scale, height: 1 / scale))
+            }
+        }
+        return box
     }
 
     /// The fit reads before any draw, so each height here is read right after its edit returns.

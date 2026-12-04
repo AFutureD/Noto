@@ -10,6 +10,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
     private weak var editor: NoteTextView?
     private var editorObservers: [NotificationToken] = []
     private var fitTask: Task<Void, Never>?
+    private var focusTask: Task<Void, Never>?
     private var previousApp: NSRunningApplication?
     private weak var previousOwnWindow: NSWindow?
 
@@ -70,7 +71,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
 
     /// The bar's buttons never take focus, but the editor is re-seated in case anything else did.
     func format(_ action: NoteEditAction) {
-        guard let panel, panel.isVisible, let editor else { return }
+        guard let panel, panel.isVisible, let editor, editor.window === panel else { return }
         if panel.firstResponder !== editor { panel.makeFirstResponder(editor) }
         editor.format(action)
     }
@@ -86,7 +87,7 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
     }
 
     func chooseEmoji(at index: Int) {
-        guard let panel, panel.isVisible, let editor else { return }
+        guard let panel, panel.isVisible, let editor, editor.window === panel else { return }
         if panel.firstResponder !== editor { panel.makeFirstResponder(editor) }
         editor.chooseEmoji(at: index)
     }
@@ -168,7 +169,8 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
 
     private func fitToEditor() {
         guard let panel, panel.isVisible, !panel.inLiveResize,
-            let editor, let clipView = editor.enclosingScrollView?.contentView,
+            let editor, editor.window === panel,
+            let clipView = editor.enclosingScrollView?.contentView,
             let visibleFrame = (panel.screen ?? NSScreen.main)?.visibleFrame
         else { return }
         let textHeight = editor.textHeight(upTo: Theme.Size.noteWindowMaxHeight)
@@ -311,10 +313,15 @@ final class NotesWindowController: NSObject, NSWindowDelegate {
 
     private func focusEditor(in panel: NotesPanel) {
         guard let editor else { return }
-        panel.makeFirstResponder(editor)
-        Task { @MainActor [weak panel, weak editor] in
+        if editor.window === panel {
+            panel.makeFirstResponder(editor)
+        }
+        focusTask?.cancel()
+        focusTask = Task { @MainActor [weak self, weak panel, weak editor] in
             await Task.yield()
-            guard let panel, panel.isVisible, let editor else { return }
+            guard !Task.isCancelled else { return }
+            self?.focusTask = nil
+            guard let panel, panel.isVisible, let editor, editor.window === panel else { return }
             panel.makeKeyAndOrderFront(nil)
             panel.makeFirstResponder(editor)
         }

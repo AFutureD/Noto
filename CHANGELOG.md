@@ -5,6 +5,14 @@ and the versions follow the version rule in [release.md](docs/release.md#the-ver
 
 ## [Unreleased]
 
+### Fixed
+
+- The selection highlight no longer extends into the left or right margin.
+- The `Start writing…` placeholder sits where typed text starts.
+- Version History windows use the same side margin as the note window.
+- Clicking to move the caret stays fast when window managers or accessibility tools run.
+- Opening the note window or hovering over a selection no longer logs AppKit or ShareKit errors.
+
 ## [0.5.0] - 2026-10-17
 
 ### Added

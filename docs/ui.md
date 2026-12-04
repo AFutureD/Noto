@@ -198,9 +198,12 @@ the line height is 1.3 times the font size.
 - A table is a grid with `border` lines. Its header and every second row are `cardFill`; the rows
   between are the page, as in Bear.
 - A heading's `#` marks are an attachment that shows three bars and the level while the caret is on
-  the line. The attachment hangs in the side margin, at its centre. The caret cannot go before it.
-- The side margin is `noteSideMargin` on the left and on the right. The text view adds no horizontal
-  inset. At a large text size, MDTextKit makes the margin wider so that the heading marker fits.
+  the line. The attachment has zero inline width and draws at the centre of the left margin. The
+  caret cannot go before it.
+- The side margin is `noteSideMargin` on the left and on the right, set as the text view's
+  horizontal `textContainerInset`. So `textContainerOrigin` is the start of body text, and the
+  selection highlight never enters the margins. At a large text size, MDTextKit makes the margin
+  wider so that the heading marker fits.
 
 ### The formatting bar
 

@@ -58,10 +58,21 @@ final class NoteTextView: MDTextView {
         #if DEBUG
         LayoutOutline.draw(layoutAnnotations, in: self)
         #endif
-        guard mdTextStorage.length == 0 else { return }
+        if mdTextStorage.length == 0 { drawPlaceholder() }
+    }
+
+    /// Laid out by TextKit at `textContainerOrigin` so its baseline matches typed text to the pixel.
+    private func drawPlaceholder() {
+        guard let textContainer else { return }
         var attributes = editorController.attributedStringRenderer.defaultTextAttributes
         attributes[.foregroundColor] = NSColor(Theme.Colors.textTertiary)
-        NSAttributedString(string: "Start writing…", attributes: attributes).draw(at: textContainerOrigin)
+        let storage = NSTextStorage(string: "Start writing…", attributes: attributes)
+        let layout = NSLayoutManager()
+        let container = NSTextContainer(size: textContainer.size)
+        container.lineFragmentPadding = 0
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        layout.drawGlyphs(forGlyphRange: layout.glyphRange(for: container), at: textContainerOrigin)
     }
 
     // MARK: - Formatting
@@ -337,16 +348,10 @@ final class NoteTextView: MDTextView {
 
 #if DEBUG
 extension NoteTextView {
-    /// Show View Borders: where the text can lay out, and where the body text does.
+    /// Show View Borders: the text column, whose origin is the body start.
     private var layoutAnnotations: [LayoutAnnotation] {
         let container = bounds.insetBy(dx: textContainerInset.width, dy: textContainerInset.height)
-        let indent = mdTextContainer.lineFragmentPadding + mdLayoutManager.defaultParagraphIndent
-        return [
-            LayoutAnnotation(rect: container, name: "textContainer", label: .bottomTrailing),
-            LayoutAnnotation(
-                rect: container.insetBy(dx: indent, dy: 0), name: "defaultParagraphIndent \(Int(indent))",
-                label: .bottomLeading)
-        ]
+        return [LayoutAnnotation(rect: container, name: "textContainer", label: .bottomTrailing)]
     }
 }
 #endif

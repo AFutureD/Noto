@@ -252,13 +252,11 @@ struct NoteEditorView: NSViewRepresentable {
             parent.onFormattingChange(input, textView.formatting)
         }
 
-        /// The theme's colours and fonts, then Noto's own frame: no column, no background, a top inset.
-        /// No horizontal inset: the theme's side margin is the whole margin, so the markers centre in it.
+        /// The theme sets fonts, colours and the horizontal margin; Noto adds only the top inset.
         static func configure(_ textView: NoteTextView, with themeManager: SFThemeManager) {
             textView.applyTheme(themeManager)
             textView.drawsBackground = false
-            textView.textContainerInset = NSSize(width: 0, height: Theme.Size.noteEditorTopInset)
-            textView.mdTextContainer.lineFragmentPadding = 0
+            textView.textContainerInset.height = Theme.Size.noteEditorTopInset
             textView.insertionPointColor = NSColor(Theme.Colors.noteText)
             let accent = themeManager.color(forKey: "editor.accent color")
             textView.selectedTextAttributes = [

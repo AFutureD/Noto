@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/AFutureD/MDTextKit",
       "state" : {
-        "revision" : "b9cac228bd099bb19c15ad9de3775a6a68197c8c",
-        "version" : "0.1.2"
+        "revision" : "f454a5f01eea412c4134001d550b0335728bc001",
+        "version" : "0.1.3"
       }
     },
     {

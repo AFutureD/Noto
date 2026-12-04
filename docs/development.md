@@ -94,8 +94,7 @@ name a view when you report a problem. `Noto/DesignSystem/LayoutOutline.swift` a
   its `draw(_:)`, and the core draws them. An annotation takes a colour that no outline it touches
   has. It has no fill. Do not write drawing code for a debug mark in a feature.
 - `NoteTextView.layoutAnnotations` is the one use. It names `textContainer`, the text view less its
-  top and bottom inset, and `defaultParagraphIndent` with its width in points, the column where body
-  text starts and wraps.
+  insets, which is the column where body text starts and wraps.
 - The switch is the `debugShowsViewBorders` default, and `@AppStorage` reads it. The SwiftUI outlines
   follow the switch at once. The menu item also tells each AppKit view to draw again. The value stays
   across launches.

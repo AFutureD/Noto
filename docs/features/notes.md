@@ -280,8 +280,9 @@ change, undo and redo, and the coordinator observes it, so all of them reach aut
 reports and the character count. Copy yields raw Markdown. A new note identity or editor epoch
 reinstalls the Markdown and clears the history.
 
-An empty note shows a `Start writing…` placeholder, drawn in the text view, so the find bar moves it
-with the content. The character count is the Markdown's UTF-16 length. It sits in a footer under the
+An empty note shows a `Start writing…` placeholder, drawn at `textContainerOrigin` in the text view
+with the body line metrics, so it sits where typed text sits and the find bar moves it with the
+content. The character count is the Markdown's UTF-16 length. It sits in a footer under the
 editor, or at the leading end of the formatting bar's band. Both belong to the editor surface, so
 neither shows without a note.
 
